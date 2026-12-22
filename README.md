@@ -98,7 +98,7 @@ HASHI-X-MD/
 
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=25&pause=1000&color=00FF88&center=true&vCenter=true&width=450&lines=HASHI+X+MD;SPIDER+MINI+BOT;THANKS+FOR+VISITING">
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=25&pause=1000&color=00FF88&center=true&vCenter=true&width=450&lines=HASHI+X+MD+MINI;DEVELOPER+BY+CHATHUMINA;HASHI+X+MD+MINI+BOT;THANKS+FOR+VISITING">
 
 **MADE WITH NODE.JS**
 
