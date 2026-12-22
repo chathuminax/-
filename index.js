@@ -4,47 +4,134 @@ import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason
 } from '@whiskeysockets/baileys';
+
 import P from 'pino';
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
-app.use(express.json());
-
 const PORT = process.env.PORT || 3000;
-const PREFIX = '.';
 
-let sock;
+const SESSION_DIR = path.join(__dirname, 'session');
+const PAIR_PAGE = path.join(__dirname, 'pair.html');
+
+app.use(express.json({ limit: '10kb' }));
+
+let sock = null;
 let connecting = false;
-let pendingPair = null;
+let pairingInProgress = false;
 let pairCooldown = 0;
-let reconnectTimer;
+let reconnectTimer = null;
 
-const SESSION = './session';
+// ===============================
+// WEBSITE
+// ===============================
 
 app.get('/', (req, res) => {
-  res.send(`
-    <h1>HASHI X MD MINI BOT</h1>
-    <p>WhatsApp Bot Server is Running!</p>
-    <p>Status: ${sock?.user ? 'Connected' : 'Waiting'}</p>
-  `);
+  res.sendFile(PAIR_PAGE);
 });
 
 app.get('/api/status', (req, res) => {
   res.json({
     bot: 'HASHI X MD MINI BOT',
-    connected: !!sock?.user,
+    connected: Boolean(sock?.user),
     name: sock?.user?.name || null
   });
 });
 
+// ===============================
+// PAIRING SYSTEM
+// ===============================
+
+app.post('/api/pair', async (req, res) => {
+
+  const number = String(req.body.number || '').replace(/\D/g, '');
+
+  if (!/^[0-9]{10,15}$/.test(number)) {
+    return res.status(400).json({
+      error: 'Invalid phone number. Use country code.'
+    });
+  }
+
+  if (sock?.user) {
+    return res.status(409).json({
+      error: 'Bot is already connected.'
+    });
+  }
+
+  if (pairingInProgress) {
+    return res.status(409).json({
+      error: 'Another pairing request is processing.'
+    });
+  }
+
+  if (Date.now() < pairCooldown) {
+    return res.status(429).json({
+      error: 'Please wait before trying again.'
+    });
+  }
+
+  pairingInProgress = true;
+  pairCooldown = Date.now() + 30000;
+
+  try {
+
+    if (!fs.existsSync(SESSION_DIR)) {
+      fs.mkdirSync(SESSION_DIR, { recursive: true });
+    }
+
+    const { state } = await useMultiFileAuthState(SESSION_DIR);
+
+    if (state.creds.registered) {
+      return res.status(409).json({
+        error: 'Existing session found. Check bot status.'
+      });
+    }
+
+    await startBot();
+
+    const code = await sock.requestPairingCode(number);
+
+    res.json({
+      success: true,
+      bot: 'HASHI X MD',
+      code: code
+    });
+
+  } catch (error) {
+
+    console.error('PAIR ERROR:', error);
+
+    res.status(500).json({
+      error: 'Pairing failed. Please check server logs.'
+    });
+
+  } finally {
+    pairingInProgress = false;
+  }
+
+});
+
+// ===============================
+// BOT START
+// ===============================
+
 async function startBot() {
+
   if (connecting || sock?.user) return;
 
   connecting = true;
 
   try {
+
+    fs.mkdirSync(SESSION_DIR, { recursive: true });
+
     const { state, saveCreds } =
-      await useMultiFileAuthState(SESSION);
+      await useMultiFileAuthState(SESSION_DIR);
 
     sock = makeWASocket({
       auth: state,
@@ -57,69 +144,84 @@ async function startBot() {
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('connection.update', async (update) => {
-      const { connection, lastDisconnect, qr } = update;
 
-      if (qr && pendingPair && !state.creds.registered) {
-        const request = pendingPair;
-        pendingPair = null;
-
-        try {
-          const code = await sock.requestPairingCode(
-            request.number
-          );
-
-          request.resolve(code);
-        } catch (error) {
-          request.reject(error);
-        }
-      }
+      const { connection, lastDisconnect } = update;
 
       if (connection === 'open') {
+
         connecting = false;
-        console.log('HASHI X MD CONNECTED!');
+
+        console.log('============================');
+        console.log(' HASHI X MD CONNECTED!');
+        console.log('============================');
+
       }
 
       if (connection === 'close') {
+
         connecting = false;
         sock = null;
 
         const statusCode =
           lastDisconnect?.error?.output?.statusCode;
 
+        console.log('Connection closed:', statusCode);
+
         if (statusCode !== DisconnectReason.loggedOut) {
+
           clearTimeout(reconnectTimer);
-          reconnectTimer = setTimeout(startBot, 5000);
+
+          reconnectTimer = setTimeout(() => {
+            startBot();
+          }, 5000);
+
         } else {
+
           console.log('Session logged out. New pairing required.');
+
         }
+
       }
+
     });
 
+    // ===============================
+    // MESSAGE HANDLER
+    // ===============================
+
     sock.ev.on('messages.upsert', async ({ messages }) => {
+
       for (const msg of messages) {
+
         try {
+
           if (!msg.message || msg.key.fromMe) continue;
 
           const jid = msg.key.remoteJid;
+
           if (!jid || jid === 'status@broadcast') continue;
 
           const text =
             msg.message.conversation ||
             msg.message.extendedTextMessage?.text ||
+            msg.message.imageMessage?.caption ||
+            msg.message.videoMessage?.caption ||
             '';
 
-          if (!text.startsWith(PREFIX)) continue;
+          if (!text.startsWith('.')) continue;
 
-          const command = text
-            .slice(PREFIX.length)
-            .trim()
-            .split(/\s+/)[0]
-            .toLowerCase();
+          const args = text.trim().split(/\s+/);
+          const command = args[0].slice(1).toLowerCase();
 
-          if (command === 'menu') {
-            await sock.sendMessage(jid, {
-              text: `
-╭━━━〔 HASHI X MD 〕━━━╮
+          switch (command) {
+
+            case 'menu':
+
+              await sock.sendMessage(jid, {
+                text: `
+╭━━〔 HASHI X MD 〕━━╮
+┃
+┃  👑 MINI WHATSAPP BOT
 ┃
 ┃  .menu
 ┃  .alive
@@ -127,115 +229,80 @@ async function startBot() {
 ┃  .jid
 ┃
 ╰━━━━━━━━━━━━━━━━━━╯
-              `
-            });
-          }
 
-          else if (command === 'alive') {
-            await sock.sendMessage(jid, {
-              text: '✅ HASHI X MD MINI BOT IS ALIVE!'
-            });
-          }
+⚡ POWERED BY HASHI X MD
+`
+              });
 
-          else if (command === 'ping') {
-            const start = Date.now();
+              break;
 
-            await sock.sendMessage(jid, {
-              text: `🏓 PONG! ${Date.now() - start}ms`
-            });
-          }
+            case 'alive':
 
-          else if (command === 'jid') {
-            await sock.sendMessage(jid, {
-              text: `JID: ${jid}`
-            });
+              await sock.sendMessage(jid, {
+                text: '✅ HASHI X MD MINI BOT IS ALIVE!'
+              });
+
+              break;
+
+            case 'ping': {
+
+              const start = Date.now();
+
+              await sock.sendMessage(jid, {
+                text: `🏓 PONG: ${Date.now() - start}ms`
+              });
+
+              break;
+            }
+
+            case 'jid':
+
+              await sock.sendMessage(jid, {
+                text: `📌 JID: ${jid}`
+              });
+
+              break;
+
+            default:
+              break;
+
           }
 
         } catch (error) {
-          console.error('Message error:', error.message);
+
+          console.error('MESSAGE ERROR:', error.message);
+
         }
+
       }
+
     });
 
   } catch (error) {
+
     connecting = false;
-    console.error('Bot error:', error);
-    setTimeout(startBot, 5000);
+
+    console.error('BOT START ERROR:', error);
+
+    throw error;
+
   }
+
 }
 
-app.post('/api/pair', async (req, res) => {
-  const number = String(req.body.number || '');
-
-  if (!/^[0-9]{10,15}$/.test(number)) {
-    return res.status(400).json({
-      error: 'Enter a valid number with country code.'
-    });
-  }
-
-  if (Date.now() < pairCooldown) {
-    return res.status(429).json({
-      error: 'Please wait before requesting another code.'
-    });
-  }
-
-  if (pendingPair) {
-    return res.status(409).json({
-      error: 'A pairing request is already running.'
-    });
-  }
-
-  try {
-    const { state } =
-      await useMultiFileAuthState(SESSION);
-
-    if (state.creds.registered) {
-      return res.status(409).json({
-        error: 'Bot is already paired.'
-      });
-    }
-
-    pairCooldown = Date.now() + 30000;
-
-    const code = await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        pendingPair = null;
-        reject(new Error('Pairing request timed out.'));
-      }, 60000);
-
-      pendingPair = {
-        number,
-        resolve: (value) => {
-          clearTimeout(timeout);
-          resolve(value);
-        },
-        reject: (error) => {
-          clearTimeout(timeout);
-          reject(error);
-        }
-      };
-
-      startBot();
-    });
-
-    res.json({
-      success: true,
-      code
-    });
-
-  } catch (error) {
-    pendingPair = null;
-
-    res.status(500).json({
-      error: error.message
-    });
-  }
-});
+// ===============================
+// SERVER
+// ===============================
 
 app.listen(PORT, () => {
-  console.log(`HASHI X MD SERVER: ${PORT}`);
-  
-  if (fs.existsSync(SESSION)) {
-    startBot();
+
+  console.log('==============================');
+  console.log(' HASHI X MD MINI BOT');
+  console.log(' SERVER PORT:', PORT);
+  console.log('==============================');
+
+  if (fs.existsSync(SESSION_DIR)) {
+    startBot().catch(console.error);
   }
+
 });
