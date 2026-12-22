@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HASHI X MD - PAIR</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #080d0b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  color: white;
+}
+
+.container {
+  width: 100%;
+  max-width: 400px;
+  background: #111b16;
+  border: 1px solid #1e6b45;
+  border-radius: 20px;
+  padding: 30px 22px;
+  text-align: center;
+  box-shadow: 0 0 35px #00ff6620;
+}
+
+.logo {
+  width: 85px;
+  height: 85px;
+  background: #063b24;
+  border: 2px solid #00e676;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 20px;
+  font-size: 28px;
+  font-weight: bold;
+  color: #00ff88;
+}
+
+h1 {
+  font-size: 25px;
+  color: #00ff88;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #9caea4;
+  font-size: 13px;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  text-align: left;
+  color: #c5d8cd;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #28533c;
+  background: #08120c;
+  color: white;
+  outline: none;
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+input:focus {
+  border-color: #00e676;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #00d66f;
+  color: #001b0d;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.result {
+  display: none;
+  margin-top: 22px;
+  padding: 18px;
+  background: #071a10;
+  border: 1px solid #00a957;
+  border-radius: 12px;
+}
+
+.code {
+  font-size: 24px;
+  letter-spacing: 4px;
+  color: #00ff88;
+  font-weight: bold;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  font-size: 13px;
+  color: #a7bdb0;
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+.footer {
+  margin-top: 25px;
+  color: #668274;
+  font-size: 11px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">HX</div>
+
+  <h1>HASHI X MD</h1>
+
+  <p class="subtitle">MINI WHATSAPP BOT PAIRING</p>
+
+  <label>WhatsApp Number</label>
+
+  <input
+    type="tel"
+    id="number"
+    placeholder="947XXXXXXXX"
+    maxlength="15"
+  >
+
+  <button id="pairBtn" onclick="getPair()">
+    GENERATE PAIR CODE
+  </button>
+
+  <div class="result" id="result">
+    <p>YOUR PAIRING CODE</p>
+
+    <div class="code" id="code"></div>
+
+    <button onclick="copyCode()">
+      COPY CODE
+    </button>
+
+    <p class="message">
+      Open WhatsApp → Linked Devices → Link with phone number.
+    </p>
+  </div>
+
+  <p class="message" id="status"></p>
+
+  <div class="footer">
+    POWERED BY HASHI X MD MINI BOT
+  </div>
+
+</div>
+
+<script>
+async function getPair() {
+
+  const number = document.getElementById('number').value.trim();
+  const btn = document.getElementById('pairBtn');
+  const status = document.getElementById('status');
+  const result = document.getElementById('result');
+
+  if (!/^[0-9]{10,15}$/.test(number)) {
+    status.innerText = 'Enter number with country code. Example: 947XXXXXXXX';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = 'PLEASE WAIT...';
+  status.innerText = 'Connecting to WhatsApp...';
+  result.style.display = 'none';
+
+  try {
+
+    const response = await fetch('/api/pair', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ number })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Pairing failed');
+    }
+
+    document.getElementById('code').innerText = data.code;
+    result.style.display = 'block';
+    status.innerText = 'Pairing code generated successfully!';
+
+  } catch (error) {
+    status.innerText = error.message;
+  }
+
+  btn.disabled = false;
+  btn.innerText = 'GENERATE PAIR CODE';
+}
+
+function copyCode() {
+  const code = document.getElementById('code').innerText;
+
+  navigator.clipboard.writeText(code).then(() => {
+    document.getElementById('status').innerText = 'Code copied!';
+  }).catch(() => {
+    document.getElementById('status').innerText = 'Please copy the code manually.';
+  });
+}
+</script>
+
+</body>
+</html>
