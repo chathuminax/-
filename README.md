@@ -1,47 +1,72 @@
 
 <div align="center">
 
-# 🔥 HASHI X MD MINI BOT
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:001a0d,50:00cc66,100:001a0d&height=220&section=header&text=HASHI%20X%20MD&fontSize=55&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=MINI%20WHATSAPP%20BOT&descAlignY=60&descSize=20">
 
-### ⚡ POWERFUL • SIMPLE • FAST ⚡
+<img src="https://media.giphy.com/media/3o7TKtnuHOHHUjR38Y/giphy.gif" width="100%" alt="Spider web animation">
 
-<img src="https://img.shields.io/badge/HASHI-X%20MD-00D66F?style=for-the-badge&logo=whatsapp&logoColor=white">
+# 🕷️ HASHI X MD MINI BOT
 
-<img src="https://img.shields.io/badge/Node.js-20%2B-green?style=for-the-badge&logo=node.js">
+### 🕸️ ENTER THE SPIDER WEB 🕸️
 
-<img src="https://img.shields.io/badge/Platform-WhatsApp-25D366?style=for-the-badge&logo=whatsapp">
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=20&pause=1000&color=00FF88&center=true&vCenter=true&width=500&lines=HASHI+X+MD+MINI+BOT;POWERED+BY+NODE.JS;WHATSAPP+AUTOMATION;WELCOME+TO+THE+WEB">
 
-<img src="https://img.shields.io/badge/Version-1.0.0-blue?style=for-the-badge">
-
-**WELCOME TO HASHI X MD MINI BOT**
-
-A simple WhatsApp automation bot with pairing website and useful commands.
+![WhatsApp](https://img.shields.io/badge/WhatsApp-Bot-00ff88?style=for-the-badge&logo=whatsapp)
+![Node](https://img.shields.io/badge/Node.js-20+-green?style=for-the-badge&logo=node.js)
+![Version](https://img.shields.io/badge/VERSION-1.0.0-black?style=for-the-badge)
 
 </div>
 
 ---
 
-## 🌟 ABOUT
+## 🕷️ ABOUT THE BOT
 
-HASHI X MD MINI BOT is a WhatsApp bot built with Node.js and Baileys.
+Welcome to HASHI X MD MINI BOT.
 
-Designed with a simple pairing website, command system and automatic reconnection support.
+A WhatsApp bot project with a pairing website, automatic reconnection and useful commands.
 
-## 🚀 FEATURES
+## 🕸️ FEATURES
 
-- 🔗 WhatsApp Pairing Code
-- 🌐 Beautiful Pairing Website
-- ⚡ Fast Message Handling
+- 🕷️ WhatsApp Pairing System
+- 🌐 Pairing Website
+- ⚡ Fast Commands
 - 🔄 Auto Reconnect
-- 📱 WhatsApp Connection
 - 👑 Owner Commands
-- 📊 Bot Status API
-- 🏓 Ping Command
-- 💚 Alive Command
-- 📌 JID Command
-- 📋 Menu Command
+- 💚 Alive Checker
+- 🏓 Ping System
+- 📌 JID System
+- 📋 Interactive Menu
 
-## 📁 PROJECT FILES
+## 🕷️ COMMANDS
+
+| COMMAND | DESCRIPTION |
+|:---|:---|
+| `.menu` | Show menu |
+| `.alive` | Bot status |
+| `.ping` | Response speed |
+| `.jid` | Chat JID |
+| `.owner` | Owner details |
+| `.restart` | Restart request |
+
+## 🕸️ INSTALLATION
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd HASHI-X-MD
+npm install
+npm start
+```
+
+## 🕷️ PAIRING STEPS
+
+1. Open your deployed pairing website.
+2. Enter your own WhatsApp number.
+3. Generate your pairing code.
+4. Open WhatsApp Linked Devices.
+5. Select Link with phone number.
+6. Enter your pairing code.
+
+## 🕸️ PROJECT STRUCTURE
 
 ```text
 HASHI-X-MD/
@@ -57,101 +82,24 @@ HASHI-X-MD/
 └── README.md
 ```
 
-## 💻 REQUIREMENTS
-
-- Node.js 20 or higher
-- GitHub Account
-- Internet Connection
-- Node.js Hosting
-
-## ⚙️ INSTALLATION
-
-### 1. Clone Repository
-
-```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-### 2. Open Project
-
-```bash
-cd HASHI-X-MD
-```
-
-### 3. Install Dependencies
-
-```bash
-npm install
-```
-
-### 4. Start Bot
-
-```bash
-npm start
-```
-
-## 📲 PAIR YOUR WHATSAPP
-
-1. Deploy the project to a supported Node.js host.
-2. Open your pairing website.
-3. Enter your WhatsApp number with country code.
-4. Generate your pairing code.
-5. Open WhatsApp.
-6. Go to Linked Devices.
-7. Select Link with phone number.
-8. Enter the code.
-
-## 📋 AVAILABLE COMMANDS
-
-| COMMAND | DESCRIPTION |
-|---|---|
-| `.menu` | Show bot menu |
-| `.alive` | Check bot status |
-| `.ping` | Check response |
-| `.jid` | Show chat JID |
-| `.owner` | Owner information |
-| `.restart` | Restart request message |
-
-## 🌐 PAIRING API
-
-```text
-GET /
-GET /api/status
-POST /api/pair
-```
-
-## 🔒 SECURITY
-
-- Never upload your WhatsApp session.
-- Never share pairing codes with others.
-- Keep private credentials secure.
-- Use HTTPS for your pairing website.
-- Only connect accounts you own or are authorized to use.
-
-## 👨‍💻 DEVELOPER
+## 🕷️ DEVELOPER
 
 <div align="center">
 
-### HASHI X MD
+### 🔥 HASHI X MD 🔥
 
-**MINI WHATSAPP BOT PROJECT**
+**SPIDER WEB EDITION**
 
-💚 THANK YOU FOR USING HASHI X MD 💚
+<img src="https://media.giphy.com/media/3o7TKtnuHOHHUjR38Y/giphy.gif" width="250">
+
+### 🕸️ THANKS FOR VISITING 🕸️
 
 </div>
 
 ---
 
-## 📜 LICENSE
-
-This project is provided under the MIT License.
-
----
-
 <div align="center">
 
-**🔥 HASHI X MD MINI BOT 🔥**
-
-*MADE WITH NODE.JS*
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:001a0d,50:00cc66,100:001a0d&height=120&section=footer">
 
 </div>
