@@ -1,5 +1,6 @@
 
 import config from './config.js';
+import { ownerCommand } from './owner.js';
 
 export async function handleCommand(sock, msg, command, args) {
 
@@ -8,49 +9,70 @@ export async function handleCommand(sock, msg, command, args) {
   switch (command.toLowerCase()) {
 
     case 'menu':
+
       await sock.sendMessage(jid, {
         text: `
-╭━━〔 ${config.botName} 〕━━╮
+╭━━〔 HASHI X MD 〕━━╮
 ┃
-┃ 👑 BOT INFORMATION
+┃ 👑 MINI WHATSAPP BOT
 ┃
-┃ 🤖 Bot: ${config.botName}
-┃ ⚡ Version: ${config.version}
+┃ BOT: ${config.botName}
+┃ VERSION: ${config.version}
 ┃
-┃ 📌 COMMAND LIST
+┃ ━━━ GENERAL ━━━
 ┃
-┃ ${config.prefix}menu
-┃ ${config.prefix}alive
-┃ ${config.prefix}ping
-┃ ${config.prefix}jid
+┃ .menu
+┃ .alive
+┃ .ping
+┃ .jid
 ┃
-╰━━━━━━━━━━━━━━━━━━╯
+┃ ━━━ OWNER ━━━
+┃
+┃ .owner
+┃ .restart
+┃
+╰━━━━━━━━━━━━━━━━╯
         `
       });
+
       break;
 
     case 'alive':
+
       await sock.sendMessage(jid, {
         text: `✅ ${config.botName} IS ONLINE!`
       });
+
       break;
 
     case 'ping': {
+
       const start = Date.now();
 
       await sock.sendMessage(jid, {
-        text: `🏓 PONG! ${Date.now() - start}ms`
+        text: `🏓 PONG: ${Date.now() - start}ms`
       });
+
       break;
     }
 
     case 'jid':
+
       await sock.sendMessage(jid, {
         text: `📍 JID: ${jid}`
       });
+
+      break;
+
+    case 'owner':
+    case 'restart':
+
+      await ownerCommand(sock, msg, command);
+
       break;
 
     default:
       break;
+
   }
 }
